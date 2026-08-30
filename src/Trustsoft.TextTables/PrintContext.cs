@@ -27,7 +27,7 @@ internal class PrintContext
 
     public TextWriter OutputTo { get; set; }
 
-    public bool ShouldShowBottomBorder => this.Layout != TableLayout.Minimal;
+    public bool ShouldShowBottomBorder => this.Layout != TableLayout.Minimal && this.Table.Options.ShowBottomBorder;
 
     public bool ShouldShowFooter { get; private set; }
 
@@ -37,7 +37,7 @@ internal class PrintContext
 
     public bool ShouldShowTitle { get; private set; }
 
-    public bool ShouldShowTopBorder => this.Layout != TableLayout.Minimal;
+    public bool ShouldShowTopBorder => this.Layout != TableLayout.Minimal && this.Table.Options.ShowTopBorder;
 
     public ITextTable Table { get; private set; }
 

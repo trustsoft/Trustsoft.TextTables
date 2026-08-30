@@ -47,4 +47,16 @@ public class TableOptions
     /// </summary>
     /// <remarks> Defaults to <see langword="true"/>. </remarks>
     public bool ShowFooter { get; set; } = true;
+
+    /// <summary>
+    ///   Describes whether to show bottom border of the table.
+    /// </summary>
+    /// <remarks> Defaults to <see langword="true"/>. </remarks>
+    public bool ShowBottomBorder { get; set; } = true;
+
+    /// <summary>
+    ///   Describes whether to show top border of the table.
+    /// </summary>
+    /// <remarks> Defaults to <see langword="true"/>. </remarks>
+    public bool ShowTopBorder { get; set; } = true;
 }

@@ -8,6 +8,7 @@
 namespace Trustsoft.TextTables;
 
 using Trustsoft.TextTables.Contracts;
+using Trustsoft.TextTables.Exceptions;
 
 /// <summary>
 ///   Represents text table of in-memory data.
@@ -125,8 +126,8 @@ public class TextTable : ITextTable
     /// </summary>
     /// <param name="values"> The columns data. </param>
     /// <exception cref="ArgumentNullException"> If <paramref name="values" /> is <see langword="null"/>. </exception>
-    /// <exception cref="Exception"> Column list is empty, set the columns first. </exception>
-    /// <exception cref="Exception">
+    /// <exception cref="EmptyColumnsException"> Column list is empty, set the columns first. </exception>
+    /// <exception cref="ColumnCountMismatchException">
     ///   The number columns in the row does not match the values set width.
     /// </exception>
     public void AddRow(params object[] values)
@@ -135,13 +136,12 @@ public class TextTable : ITextTable
 
         if (!this.Columns.Any())
         {
-            throw new Exception("Column list is empty, set the columns first");
+            throw new EmptyColumnsException();
         }
 
         if (this.Columns.Count != values.Length)
         {
-            throw new Exception($"The number columns in the row ({this.Columns.Count}) " +
-                                $"does not match the values 'width' ({values.Length})");
+            throw new ColumnCountMismatchException(this.Columns.Count, values.Length);
         }
 
         this.Rows.Add(values);
@@ -152,10 +152,16 @@ public class TextTable : ITextTable
     /// </summary>
     /// <param name="values"> The footer data parts. </param>
     /// <exception cref="ArgumentNullException"> If <paramref name="values" /> is <see langword="null"/>. </exception>
+    /// <exception cref="EmptyColumnsException"> Column list is empty, set the columns first. </exception>
     public void AddFooter(params object[] values)
     {
         ArgumentNullException.ThrowIfNull(values, nameof(values));
-        
+
+        if (!this.Columns.Any())
+        {
+            throw new EmptyColumnsException("Cannot add footer to a table with no columns.");
+        }
+
         values.ToList().ForEach(this.Footer.Add);
     }
 

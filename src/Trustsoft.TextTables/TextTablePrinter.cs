@@ -7,7 +7,8 @@
 
 namespace Trustsoft.TextTables;
 
-using Trustsoft.TextTables.Contracts;
+using Contracts;
+using Exceptions;
 
 internal static class TextTablePrinter
 {
@@ -110,12 +111,25 @@ internal static class TextTablePrinter
 
     private static IEnumerable<int> GetContentWidths(ITextTable table)
     {
+        // Handle empty rows - return column header widths or zeros
+        if (!table.Rows.Any())
+        {
+            for (var index = 0; index < table.Columns.Count; index++)
+            {
+                yield return 0;
+            }
+
+            yield break;
+        }
+
         for (var index = 0; index < table.Columns.Count; index++)
         {
             yield return table.Rows
                               .Select(row => row[index])
                               .Select(rowValue => rowValue?.ToString() ?? string.Empty)
-                              .Select(s => s.Length).Max();
+                              .Select(s => s.Length)
+                              .DefaultIfEmpty(0)
+                              .Max();
         }
     }
 
@@ -203,6 +217,21 @@ internal static class TextTablePrinter
 
     private static void PrintRows(PrintContext ctx)
     {
+        // Handle empty rows - skip printing row content but show header/footer if needed
+        if (!ctx.Table.Rows.Any())
+        {
+            // If there are no rows, just ensure proper spacing for header/footer
+            if (ctx.ShouldShowHeader && (ctx.ShouldShowFooter || ctx.ShouldShowBottomBorder))
+            {
+                ctx.OutputTo.WriteLine();
+                var div = BuildLineFormat(ctx, '+', '+', '+', '-');
+                var objects = ctx.ColumnWidths.Select(number => new string('-', number)).ToArray();
+                ctx.OutputTo.Write(div, objects);
+            }
+
+            return;
+        }
+
         var div = BuildLineFormat(ctx, '+', '+', '+', '-');
         var objects = ctx.ColumnWidths.Select(object (number) => new string('-', number)).ToArray();
         var divider = string.Format(div, objects);
@@ -280,6 +309,12 @@ internal static class TextTablePrinter
 
     public static void PrintTo(TextWriter output, ITextTable table, TableLayout layout)
     {
+        // Handle empty table (no columns) - throw meaningful exception
+        if (!table.Columns.Any())
+        {
+            throw new EmptyColumnsException("Cannot print a table with no columns.");
+        }
+
         var ctx = CreateContext(table, layout, output);
 
         // print ruler
