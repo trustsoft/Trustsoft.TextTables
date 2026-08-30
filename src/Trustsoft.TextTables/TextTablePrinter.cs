@@ -201,13 +201,13 @@ internal static class TextTablePrinter
         if (ctx.ShouldShowTopBorder || ctx.ShouldShowTitle)
         {
             var div = BuildLineFormat(ctx, '+', '+', '+', '-');
-            var objects = ctx.ColumnWidths.Select(number => new string('-', number)).Cast<object>().ToArray();
+            var dividerObjects = ctx.ColumnWidths.Select(number => new string('-', number)).Cast<object>().ToArray();
             if (ctx.ShouldShowTitle)
             {
                 ctx.OutputTo.WriteLine();
             }
 
-            ctx.OutputTo.WriteLine(div, objects);
+            ctx.OutputTo.WriteLine(div, dividerObjects);
         }
 
         var columnNames = ctx.Table.Columns.Select(column => column.Name).Cast<object>().ToArray();
@@ -225,16 +225,16 @@ internal static class TextTablePrinter
             {
                 ctx.OutputTo.WriteLine();
                 var div = BuildLineFormat(ctx, '+', '+', '+', '-');
-                var objects = ctx.ColumnWidths.Select(number => new string('-', number)).ToArray();
-                ctx.OutputTo.Write(div, objects);
+                var dividerObjects = ctx.ColumnWidths.Select(number => new string('-', number)).ToArray();
+                ctx.OutputTo.Write(div, dividerObjects);
             }
 
             return;
         }
 
         var div = BuildLineFormat(ctx, '+', '+', '+', '-');
-        var objects = ctx.ColumnWidths.Select(object (number) => new string('-', number)).ToArray();
-        var divider = string.Format(div, objects);
+        var dividerObjects = ctx.ColumnWidths.Select(number => new string('-', number)).ToArray();
+        var divider = string.Format(div, dividerObjects);
 
         if (ctx.ShouldShowTopBorder || ctx.ShouldShowTitle || ctx.ShouldShowHeader)
         {
